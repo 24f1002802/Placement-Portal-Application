@@ -1,0 +1,11 @@
+Flask
+flask-sqlalchemy
+flask-jwt-extended
+flask-mail
+flask-cors
+flask-caching
+celery
+redis
+python-dotenv
+werkzeug
+

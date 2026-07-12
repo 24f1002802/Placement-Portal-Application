@@ -28,8 +28,8 @@
                             <div class="mb-4">
                                 <label class="form-label">Register As</label>
 
-                                <select class="form-select" v-model="role">
-                                    <option value="">Select Role</option>
+                                <select class="form-select" v-model="role" required >
+                                    <option value="" disabled>Select Role</option>
                                     <option value="student">Student</option>
                                     <option value="company">Company</option>
                                 </select>
@@ -240,6 +240,14 @@ const handleResume = (event) => {
 }
 
 const register = async () => {
+
+    if (
+        role.value.trim() === "" ||
+        role.value === "disabled"
+    ) {
+        toast.error("Please select a role")
+        return
+    }
     try {
         const formData =new FormData()
 

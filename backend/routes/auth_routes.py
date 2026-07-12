@@ -28,6 +28,13 @@ def register():
                 "message":f"{field} is required"
             }), 400
 
+    role = data.get("role", "").strip()
+
+    if role not in ["student", "company"]:
+        return jsonify({
+            "message": "Please select a valid role."
+        }), 400
+
     existing_user = User.query.filter(
         (User.email == data["email"]) 
         | 
@@ -44,13 +51,13 @@ def register():
         username=data["username"],
         email=data["email"],
         password=hashed_password,
-        role=data["role"]
+        role=role
     )
 
     db.session.add(user)
     db.session.commit()
 
-    if data["role"] == "student":
+    if role == "student":
         resume_filename = None
 
         if "resume" in request.files:
@@ -76,13 +83,13 @@ def register():
             user_id=user.id,
             education=data.get("education","N/A"),
             branch=data.get("branch","N/A"),
-            cgpa=data.get("cgpa",0.0),
+            cgpa=float(data.get("cgpa", 0.0)),
             resume=resume_filename
         )
 
         db.session.add(student)
 
-    elif data["role"] == "company":
+    elif role == "company":
         company = Company(
             user_id=user.id,
             company_name=data.get("company_name",data["username"]),
@@ -131,6 +138,4 @@ def login():
         "access_token":token,
         "role":user.role    
     })
-
-
 

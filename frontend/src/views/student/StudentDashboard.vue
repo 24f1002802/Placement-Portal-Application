@@ -14,7 +14,6 @@
 
                 :profile="profile"
                 @updateProfile="updateProfile"
-                @uploadResume="uploadResume"
             />
 
             <StudentDrives v-if="route.path ==='/student/drives'"
@@ -140,47 +139,42 @@ const loadHistory = async () => {
 }
 
 
-const updateProfile = async () => {
+const updateProfile = async (resumeFile) => {
     try {
-        const response =await api.put("/student/update-profile",
-            profile.value
+
+        const formData = new FormData()
+
+        formData.append("username", profile.value.username)
+        formData.append("email", profile.value.email)
+        formData.append("branch", profile.value.branch)
+        formData.append("cgpa", profile.value.cgpa)
+        formData.append("education", profile.value.education)
+
+        if (resumeFile) {
+            formData.append("resume", resumeFile)
+        }
+
+        const response = await api.put(
+            "/student/update-profile",
+            formData,
+            {
+                headers: {
+                    "Content-Type": "multipart/form-data"
+                }
+            }
         )
 
         toast.success(response.data.message)
+
         await loadProfile()
         await loadDrives()
 
     } catch (error) {
         console.log(error)
         toast.error(
-            error.response?.data?.message
-            ||
+            error.response?.data?.message ||
             "Profile update failed"
         )
-    }
-}
-
-
-const uploadResume = async (event) => {
-    try {
-        const file =event.target.files[0]
-        const formData =new FormData()
-        formData.append("resume",file)
-
-        const response =await api.post("/student/upload-resume",formData,
-            {
-                headers: {
-                    "Content-Type":
-                    "multipart/form-data"
-                }
-            }
-        )
-        toast.success(response.data.message)
-        await loadProfile()
-
-    } catch (error) {
-        console.log(error)
-        toast.error("Resume upload failed")
     }
 }
 

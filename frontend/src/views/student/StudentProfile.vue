@@ -63,8 +63,8 @@
                 <input
                     type="file"
                     class="form-control"
-
-                    @change="$emit('uploadResume',$event)"
+                    accept=".pdf,.doc,.docx"
+                    @change="onResumeChange"
                 />
             </div>
         </div>
@@ -72,7 +72,7 @@
         <div class="d-flex gap-2 flex-wrap mt-3">
             <button class="btn btn-success"
 
-                @click="$emit('updateProfile')"
+                @click="update"
             >
                 Update Profile
             </button>
@@ -92,6 +92,18 @@
 
 <script setup>
 
+import { ref } from "vue"
+
+const selectedResume = ref(null)
+
+const onResumeChange = (event) => {
+    selectedResume.value = event.target.files[0]
+}
+
+const update = () => {
+    emit("updateProfile", selectedResume.value)
+}
+
 defineProps({
     profile: {
         type: Object,
@@ -99,9 +111,8 @@ defineProps({
     }
 })
 
-defineEmits([
-    "updateProfile",
-    "uploadResume"
+const emit = defineEmits([
+"updateProfile"
 ])
 
 </script>

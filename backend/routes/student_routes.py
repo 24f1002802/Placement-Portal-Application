@@ -55,7 +55,7 @@ def student_profile():
     })
 
 
-@student_bp.route("/student/update-profile",methods=["PUT"])
+@student_bp.route("/student/update-profile", methods=["PUT"])
 @jwt_required()
 def update_profile():
 
@@ -67,94 +67,83 @@ def update_profile():
     user_id = get_jwt_identity()
     user = User.query.get(user_id)
 
-    if not user.is_active:
+    if not user or not user.is_active:
         return jsonify({
-            "message":"Your account is blocked"
+            "message": "Your account is blocked"
         }), 403
 
     student = Student.query.filter_by(user_id=user_id).first()
-    data = request.get_json()
+
+    if not student:
+        return jsonify({
+            "message": "Student not found"
+        }), 404
+
+    data = request.form
 
     new_email = data.get("email")
+
     if new_email:
         existing = User.query.filter(
-            User.email == new_email, User.id != user.id
+            User.email == new_email,
+            User.id != user.id
         ).first()
 
         if existing:
             return jsonify({
-                "message":"Email already exists"
+                "message": "Email already exists"
             }), 400
 
-    user.username = data.get("username",user.username)
-    user.email = data.get("email",user.email)
+    user.username = data.get("username", user.username)
+    user.email = data.get("email", user.email)
 
-    student.branch = data.get("branch",student.branch)
-    student.cgpa = data.get("cgpa",student.cgpa)
-    student.education = data.get("education",student.education)
+    student.branch = data.get("branch", student.branch)
+    student.cgpa = data.get("cgpa", student.cgpa)
+    student.education = data.get("education", student.education)
+
+    if "resume" in request.files:
+
+        file = request.files["resume"]
+
+        if file.filename != "":
+
+            allowed_extensions = {"pdf", "doc", "docx"}
+
+            extension = file.filename.rsplit(".", 1)[1].lower()
+
+            if extension not in allowed_extensions:
+                return jsonify({
+                    "message": "Only PDF, DOC and DOCX files are allowed."
+                }), 400
+
+            if student.resume:
+                old_file = os.path.join(
+                    UPLOAD_FOLDER,
+                    student.resume
+                )
+
+                if os.path.exists(old_file):
+                    os.remove(old_file)
+
+            filename = (
+                f"{user_id}_{secure_filename(file.filename)}"
+            )
+
+            file.save(
+                os.path.join(
+                    UPLOAD_FOLDER,
+                    filename
+                )
+            )
+
+            student.resume = filename
 
     db.session.commit()
 
     return jsonify({
-        "message":"Profile updated successfully"
+        "message": "Profile updated successfully"
     })
 
-
-@student_bp.route("/student/upload-resume",methods=["POST"])
-@jwt_required()
-def upload_resume():
-
-    if not student_required():
-        return jsonify({
-            "message": "Unauthorized"
-        }), 403
-
-    user_id = get_jwt_identity()
-    user = User.query.get(user_id)
-
-    if not user.is_active:
-        return jsonify({
-            "message":"Your account is blocked"
-        }), 403
-
-    student = Student.query.filter_by(user_id=user_id).first()
-
-    if "resume" not in request.files:
-        return jsonify({
-            "message":"Resume file required"
-        }), 400
-
-    file = request.files["resume"]
-    allowed_extensions = ["pdf","doc","docx"]
-
-    extension = (file.filename.split(".")[-1].lower())
-
-    if extension not in allowed_extensions:
-        return jsonify({
-            "message":"Only PDF/DOC/DOCX allowed"
-        }), 400
-
-    if file.filename == "":
-        return jsonify({
-            "message":"No file selected"
-        }), 400
-
-
-    if student.resume:
-        old_path = os.path.join(UPLOAD_FOLDER,student.resume)
-
-        if os.path.exists(old_path):
-            os.remove(old_path)
-
-    filename = (f"{user_id}_{secure_filename(file.filename)}")
-    filepath = os.path.join(UPLOAD_FOLDER,filename)
-    file.save(filepath)
-    student.resume = filename
-    db.session.commit()
-
-    return jsonify({
-        "message":"Resume uploaded successfully"
-    })
 
 
 @student_bp.route("/student/approved-drives",methods=["GET"])

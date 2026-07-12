@@ -8,6 +8,14 @@ from werkzeug.security import (generate_password_hash,check_password_hash)
 
 auth_bp = Blueprint("auth",__name__)
 
+ALLOWED_EXTENSIONS = {"pdf", "doc", "docx"}
+
+def allowed_file(filename):
+    return (
+        "." in filename and
+        filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+    )
+
 @auth_bp.route("/register",methods=["POST"])
 def register():
 
@@ -48,6 +56,15 @@ def register():
         if "resume" in request.files:
             file = request.files["resume"]
             if file.filename != "":
+
+                if not allowed_file(file.filename):
+                    db.session.delete(user)
+                    db.session.commit()
+
+                    return jsonify({
+                        "message": "Only PDF, DOC and DOCX files are allowed."
+                    }), 400
+                    
                 os.makedirs("uploads",exist_ok=True)
                 filename = f"{user.id}_{secure_filename(file.filename)}"
 

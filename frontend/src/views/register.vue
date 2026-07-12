@@ -124,6 +124,7 @@
                                         <input
                                             type="file"
                                             class="form-control"
+                                            accept=".pdf,.doc,.docx"
                                             @change="handleResume"
                                         />
                                     </div>

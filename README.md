@@ -320,20 +320,6 @@ Generates and emails:
 
 ---
 
-# Project Demonstration Video
-
-Google Drive Link:
-
-```text
-https://drive.google.com/file/d/1Yjblv8MvsE0ugKVY_72fkTLQQ9zud8Gq/view?usp=sharing
-```
-
-```text
-Anyone with the link can view
-```
-
----
-
 # Final Submission Checklist
 
 Push complete repository to GitHub (Private)

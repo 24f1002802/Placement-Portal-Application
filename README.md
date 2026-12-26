@@ -1,151 +1,158 @@
-# Placement Portal Application (PPA) V2
-A comprehensive Placement Portal Application (PPA) developed for the Modern Application Development II (MAD-II) project. The system provides role-based access for Admins, Companies, and Students, enabling efficient placement drive management, student applications, company approvals, and automated notifications.
+# Placement Portal Application (PPA V2)
+
+A full-stack **Placement Portal Application (PPA)** developed for the **Modern Application Development – II (MAD-II, CS2006)** project in the **IIT Madras BS Degree Program**. The platform provides role-based access for **Admins**, **Companies**, and **Students** to manage company approvals, placement drives, student applications, resume uploads, Redis caching, analytics, and automated Celery notifications.
+
+---
+
+## Live Deployment
+
+| Service | Platform | URL |
+| :--- | :--- | :--- |
+| **Frontend (SPA)** | Vercel | https://placement-portal-application-lvi2.vercel.app |
+| **Backend (REST API)** | Render | https://placement-portal-application-5jm8.onrender.com |
+| **Redis (Cache & Broker)** | Upstash | Managed TLS Redis (`rediss://`) |
+| **Demo Video** | Google Drive | https://drive.google.com/file/d/1Yjblv8MvsE0ugKVY_72fkTLQQ9zud8Gq/view?usp=sharing |
+
+> **Note:** The Render backend runs on the free tier and may take ~50 seconds to wake up after inactivity. An UptimeRobot monitor pings it every 5 minutes to keep it responsive.
+
+### Default Admin Credentials
+```text
+Email: admin@gmail.com
+Password: 12345
+```
+
 ---
 
 ## Features
 
 ### Role-Based Access Control
-* Secure authentication using JWT
-* Separate dashboards for Admin, Company, and Student
-* Protected routes and authorization checks
-
-### Student Features
-* Register and login
-* Update profile information
-* Upload resume
-* View approved placement drives
-* Apply for placement drives
-* Track application status
-* View placement history
-* Export application history via CSV
-
-### Company Features
-* Register and login
-* Create placement drives
-* Edit placement drives
-* Delete placement drives
-* Manage applications
-* Update application status
-* View applicant details
-* Export applications and drives via CSV
+- Stateless JWT authentication (`Flask-JWT-Extended`, 2-hour token expiry)
+- Password hashing using `Werkzeug`
+- Separate dashboards for **Admin**, **Company**, and **Student**
+- Protected backend endpoints and Vue Router navigation guards
 
 ### Admin Features
-* Approve or reject companies
-* Approve or reject placement drives
-* View students, companies, and applications
-* Blacklist or activate students
-* Blacklist or activate companies
-* Monitor placement statistics
+- Dashboard KPIs and interactive Chart.js analytics (**Redis cached, 60s TTL**)
+- Approve or reject pending companies
+- Approve or reject placement drives (triggers Discord alert on approval)
+- Search and view all students, companies, drives, and applications
+- Override application statuses (triggers email notification to student)
+- Activate or soft-blacklist students and companies (preserves history)
 
-### Automated Background Jobs
-* Daily placement drive deadline reminders
-* Monthly placement activity reports
-* Application status email notifications
-* Placement drive approval notifications
-* CSV export generation using Celery
+### Company Features
+- Register, log in, and track approval status
+- Manage company profile (HR contact, website)
+- Create, edit, and delete placement drives with CGPA cutoff and deadline
+- View drive-wise applicants and open/download uploaded resumes
+- Update candidate statuses (Shortlist / Select / Reject) with email alerts
+- Export applications and drives as CSV via Celery
 
-### Notifications
-* Email notifications using Flask-Mail
-* Discord webhook notifications
-* Monthly admin reports
+### Student Features
+- Register, log in, and update academic profile (education, branch, CGPA)
+- Upload and replace resume files
+- Browse and search approved placement drives with eligibility filtering
+- Apply once per drive (duplicate prevention via DB constraint + API check)
+- Track live application statuses and view placement history
+- Export application history and placement history as CSV via Celery
+
+### Automated Background Jobs (Celery + Redis Beat, IST)
+- **Daily Deadline Reminder** — Runs daily at `09:00 AM IST` and posts Discord webhook alerts for approved drives closing within 2 days
+- **Monthly Placement Report** — Runs on the 1st of every month at `09:00 AM IST`, generates a CSV report (`monthly_report_<month>_<year>.csv`) with total drives, applications, and selections, and emails it to the Admin
+- **Event-Driven Notifications** — Discord alert on drive approval; Flask-Mail emails on application submission and status updates
+- **On-Demand CSV Exports** — Async student application/history exports and company application/drive exports delivered via email
+
 ---
 
 ## Tech Stack
 
 ### Backend
-* Python
-* Flask
-* Flask-JWT-Extended
-* Flask-SQLAlchemy
-* SQLite
-* Redis
-* Celery
-* Flask-Mail
+- Python 3.10+
+- Flask & Flask-CORS
+- Flask-SQLAlchemy (SQLite: `instance/ppa.db`)
+- Flask-JWT-Extended & Werkzeug
+- Flask-Caching & Redis
+- Celery & Celery Beat (`Asia/Kolkata`)
+- Flask-Mail (Gmail SMTP, TLS port 587)
+- Requests (Discord webhook POST alerts)
+- python-dotenv & Gunicorn
 
 ### Frontend
-* Vue.js 3
-* Vue Router
-* Axios
-* Bootstrap 5
-* Bootstrap Icons
-* Vue Toastification
+- Vue.js 3.4 & Vite 5.2
+- Vue Router 4.3
+- Axios 1.6
+- Bootstrap 5.3
+- Chart.js 4.5 & vue-chartjs 5.3
+- Vue Toastification
+
 ---
 
 ## Project Structure
+
 ```text
 Placement-Portal-Application/
-
+├── .gitignore
+├── README.md
+├── project_report.pdf
 ├── backend/
 │   ├── app.py
 │   ├── config.py
 │   ├── extensions.py
 │   ├── models.py
+│   ├── requirements.txt
 │   ├── tasks.py
-│   ├── routes/
-│   │   ├── auth_routes.py
-│   │   ├── admin_routes.py
-│   │   ├── company_routes.py
-│   │   └── student_routes.py
-│   └── exports/
-│
-├── frontend/
-│   ├── src/
-│   │   ├── views/
-│   │   ├── components/
-│   │   ├── router/
-│   │   └── services/
-│   └── package.json
-│
-└── README.md
+│   ├── uploads/            # Runtime resume uploads
+│   ├── exports/            # Runtime generated CSV reports
+│   └── routes/
+│       ├── auth_routes.py
+│       ├── admin_routes.py
+│       ├── company_routes.py
+│       └── student_routes.py
+└── frontend/
+    ├── index.html
+    ├── package.json
+    ├── vercel.json
+    ├── vite.config.js
+    └── src/
+        ├── App.vue
+        ├── main.js
+        ├── assets/css/main.css
+        ├── components/Navbar.vue
+        ├── router/index.js
+        ├── services/api.js
+        └── views/
+            ├── login.vue
+            ├── register.vue
+            ├── admin/      # 9 admin dashboard views
+            ├── company/    # 8 company portal views
+            └── student/    # 7 student portal views
 ```
 
 ---
 
 ## Database Entities
 
-### User
-* Authentication and role management
+- **User** — Authentication, hashed password, role (`admin` / `company` / `student`), `is_active` flag for soft blacklisting
+- **Company** — Profile details (`company_name`, `hr_contact`, `website`), `approval_status`, `1:N` drives
+- **Student** — Academic profile (`education`, `branch`, `cgpa`), uploaded `resume` filename, `1:N` applications
+- **PlacementDrive** — `job_title`, `description`, `eligibility`, `cgpa_cutoff`, `deadline`, `status`, timestamps
+- **Application** — Links `Student` and `PlacementDrive` with `status`, timestamps, and composite `UniqueConstraint('student_id', 'drive_id', name='unique_application')`
 
-### Student
-* Student profile
-* Resume upload
-* Placement history
-
-### Company
-* Company profile
-* Approval status
-* Placement drives
-
-### Placement Drive
-* Job title
-* Eligibility criteria
-* CGPA cutoff
-* Deadline
-* Approval status
-
-### Application
-* Student applications
-* Application status tracking
 ---
 
-## Prerequisites
-Install the following software:
+## Local Setup & Installation
 
-* Python 3.10+
-* Node.js 18+
-* Redis Server
----
+### Prerequisites
+- Python 3.10+
+- Node.js 18+
+- Redis Server
 
-## Installation & Setup
-
-### Clone Repository
+### 1. Clone the Repository
 ```bash
-git clone <repository-url>
+git clone https://github.com/24f1002802/Placement-Portal-Application.git
 cd Placement-Portal-Application
 ```
----
 
-## Backend Setup
+### 2. Backend Setup
 ```bash
 cd backend
 python -m venv .venv
@@ -153,204 +160,92 @@ python -m venv .venv
 # Windows
 .venv\Scripts\activate
 
-# python -m pip install -r requirements.txt
-
-# Linux/Mac
+# Linux / macOS
 source .venv/bin/activate
+
 pip install -r requirements.txt
 ```
----
 
-## Environment Variables
-Create a `.env` file in the backend folder and configure:
+### 3. Environment Variables
 
+Create `backend/.env`:
 ```env
 SECRET_KEY=your_secret_key
-MAIL_SERVER=smtp.gmail.com
-MAIL_PORT=587
-MAIL_USE_TLS=True
+JWT_SECRET_KEY=your_jwt_secret_key
+REDIS_URL=redis://localhost:6379/0
+FRONTEND_URL=http://localhost:5173
 MAIL_USERNAME=your_email@gmail.com
-MAIL_PASSWORD=your_app_password
-DISCORD_WEBHOOK_URL=your_webhook_url
+MAIL_PASSWORD=your_gmail_app_password
+DISCORD_WEBHOOK_URL=your_discord_webhook_url
 ```
----
 
-## Start Backend Server
+*(Optional for frontend deployment)* Create `frontend/.env` or set in Vercel:
+```env
+VITE_API_URL=http://127.0.0.1:5000
+```
+
+### 4. Start All Services
 
 ```bash
+# Terminal 1 - Backend API (http://localhost:5000)
 cd backend
 python app.py
-```
-Backend URL:
-```text
-http://localhost:5000
-```
----
 
-## Start Celery Worker
-```bash
+# Terminal 2 - Celery Worker (Windows uses --pool=solo)
 cd backend
 python -m celery -A tasks.celery worker --loglevel=info --pool=solo
-```
----
 
-## Start Celery Beat Scheduler
-```bash
+# Terminal 3 - Celery Beat Scheduler
 cd backend
-python -m celery -A tasks.celery beat --loglevel=info   
-```
----
+python -m celery -A tasks.celery beat --loglevel=info
 
-## Frontend Setup
-```bash
+# Terminal 4 - Vue Frontend (http://localhost:5173)
 cd frontend
 npm install
 npm run dev
 ```
 
-Frontend URL:
-
-```text
-http://localhost:5173
-```
 ---
 
-## Default Admin Credentials
-```text
-Email: admin@gmail.com
-Password: 12345
-```
----
-## Background Jobs
+## Deployment Summary
 
-### Daily Reminder
-Runs every day and sends reminders for upcoming placement drive deadlines.
+### Backend (Render)
+- **Root Directory:** `backend`
+- **Build Command:** `pip install -r requirements.txt`
+- **Start Command:** `gunicorn app:app --bind 0.0.0.0:$PORT`
+- **Env Vars:** `SECRET_KEY`, `JWT_SECRET_KEY`, `REDIS_URL` (`rediss://...`), `FRONTEND_URL`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `DISCORD_WEBHOOK_URL`
 
-### Monthly Report
-Runs monthly and generates a PDF report containing:
-
-* Total drives conducted
-* Total students applied
-* Total students selected
-
-### CSV Export
-Generates and emails:
-
-* Student application history
-* Company applications
-* Company drives
+### Frontend (Vercel)
+- **Root Directory:** `frontend`
+- **Framework Preset:** `Vite`
+- **Build Command:** `npm run build` | **Output Directory:** `dist`
+- **Env Var:** `VITE_API_URL` = `https://placement-portal-application-5jm8.onrender.com`
+- SPA routing rewrites are configured in `frontend/vercel.json`.
 
 ---
 
-# Milestone Completion Summary
+## AI Usage Declaration
 
-## Milestone-0 PPA-V2 Setup
-
-* Created GitHub repository
-* Added README and project structure
-* Configured Flask and VueJS environment
-
-## Milestone-PPA-V2 DB-Schema
-
-* Created User, Student, Company, PlacementDrive and Application models
-* Implemented SQLAlchemy relationships
-* Added unique constraints for application validation
-
-## Milestone-PPA-V2 Auth-RBAC
-
-* Implemented JWT authentication
-* Role-based access control for Admin, Company and Student
-* Protected API endpoints
-
-## Milestone-PPA-V2 Admin-Dashboard
-
-* Dashboard statistics
-* Company approval and rejection
-* Drive approval and rejection
-* Student and company management
-* Search and blacklist functionality
-
-## Milestone-PPA-V2 Company-Dashboard
-
-* Company profile management
-* Placement drive creation and management
-* Application review system
-* Status updates and candidate shortlisting
-
-## Milestone-PPA-V2 Student-Dashboard
-
-* Student profile management
-* Resume upload
-* Placement drive search and application
-* Application tracking
-
-## Milestone-PPA-V2 Placement-Tracking
-
-* Complete application history
-* Duplicate application prevention
-* Eligibility validation
-* Placement status management
-
-## Milestone-PPA-V2 Celery-Redis
-
-* Daily reminder jobs
-* Monthly placement reports
-* Asynchronous CSV exports
-* Email notifications
-
-## Milestone-PPA-V2 Redis-Caching
-
-* Redis caching implementation
-* Cache expiry policies
-* Dashboard performance optimization
-
-## Milestone-PPA-V2 Responsive-UI
-
-* Responsive Bootstrap interface
-* Mobile-friendly layouts
-* Frontend and backend validation
-
-
-## Milestone-PPA-V2 Final-Submission
-
-* Final testing and debugging
-* Documentation and report preparation
-* Demo video recording
-* Submission package creation
+AI/LLM tools were used minimally (~5–7%) for debugging assistance, minor route/deployment fixes, and documentation formatting. All architecture design, database modeling, core application logic, integration, and testing were completed and verified by the student.
 
 ---
 
-# Final Submission Checklist
+## Author
 
-Push complete repository to GitHub (Private)
-Add collaborator:
-```text
-MADII-cs2006
-```
+- **Name:** Shubham Yadav
+- **Roll No:** 24F1002802
+- **Program:** IIT Madras BS Degree Program (MAD-II, CS2006)
+- **Email:** [24f1002802@ds.study.iitm.ac.in](mailto:24f1002802@ds.study.iitm.ac.in)
+- **GitHub:** https://github.com/24f1002802
+- **LinkedIn:** https://www.linkedin.com/in/your-linkedin-username *(replace with your LinkedIn URL)*
 
-Verify Flask backend is running
-Verify Vue frontend is running
-Verify Redis server is running
-Verify Celery worker is running
-Verify Celery Beat scheduler is running
-Include complete source code
-Include project report (3–5 pages)
-Include ER Diagram
-Include Google Drive video link
-Include AI Usage Declaration
-Create final ZIP file
-Submit ZIP file on Viva Portal
 ---
 
-# AI Usage Declaration
+## Submission Checklist
 
-AI tools were used for:
-
-* Learning concepts
-* Debugging assistance
-* Code suggestions
-* Documentation support
-
-The final application design, implementation, integration, testing, and project submission were completed by the student.
-
-
+- [x] Private GitHub repository pushed with full source code
+- [x] Collaborator added: `MADII-cs2006`
+- [x] 5-page project report (`project_report.pdf`) with ER diagram, architecture diagram, and file tree
+- [x] Demo video link and AI usage declaration included
+- [x] Live deployment on Vercel + Render + Upstash Redis
+- [x] Final ZIP package prepared for Viva Portal

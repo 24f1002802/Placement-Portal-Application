@@ -237,7 +237,7 @@ AI/LLM tools were used minimally (~5–7%) for debugging assistance, minor route
 - **Program:** IIT Madras BS Degree Program (MAD-II, CS2006)
 - **Email:** [24f1002802@ds.study.iitm.ac.in](mailto:24f1002802@ds.study.iitm.ac.in)
 - **GitHub:** https://github.com/24f1002802
-- **LinkedIn:** https://www.linkedin.com/in/your-linkedin-username *(replace with your LinkedIn URL)*
+- **LinkedIn:** https://www.linkedin.com/in/shubham-yadav-402483345/
 
 ---
 

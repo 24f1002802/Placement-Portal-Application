@@ -55,7 +55,7 @@
                         <td>
 
                             <a v-if="student.resume"
-                                :href="`http://127.0.0.1:5000/uploads/${student.resume}`"
+                                :href="`${API_ORIGIN}/uploads/${student.resume}`"
                                 target="_blank"
                                 class=" btn btn-success btn-sm"
                             >
@@ -122,6 +122,8 @@
 
 
 <script setup>
+
+import { API_ORIGIN } from "../../services/api"
 
 defineProps({
     students: Array,

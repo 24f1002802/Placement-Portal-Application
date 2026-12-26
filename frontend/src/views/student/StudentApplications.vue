@@ -124,7 +124,8 @@ const activeApplications = computed(() => {
 
 const downloadCSV = async () => {
     try {
-        const response =await fetch("http://127.0.0.1:5000/api/student/export-applications",
+        const apiOrigin = (import.meta.env.VITE_API_URL || "http://127.0.0.1:5000").replace(/\/$/, "")
+        const response = await fetch(`${apiOrigin}/api/student/export-applications`,
             {
                 method: "POST",
                 headers: {

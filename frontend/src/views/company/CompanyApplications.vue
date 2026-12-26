@@ -115,7 +115,7 @@
 
                             <td>
                                 <a v-if="application.resume"
-                                    :href="`http://127.0.0.1:5000/uploads/${application.resume}`"
+                                    :href="`${API_ORIGIN}/uploads/${application.resume}`"
                                     target="_blank"
                                     class="btn btn-success btn-sm"
                                 >
@@ -219,7 +219,7 @@
 
                             <td>
                                 <a v-if="application.resume"
-                                    :href="`http://127.0.0.1:5000/uploads/${application.resume}`"
+                                    :href="`${API_ORIGIN}/uploads/${application.resume}`"
                                     target="_blank"
                                     class="btn btn-success btn-sm"
                                 >
@@ -251,6 +251,7 @@
 <script setup>
 
 import {computed} from "vue"
+import { API_ORIGIN } from "../../services/api"
 const props = defineProps({
     applications: {
         type: Array,

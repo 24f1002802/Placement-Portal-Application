@@ -13,9 +13,15 @@ from models import User
 app = Flask(__name__)                 
 app.config.from_object(Config)
 
+frontend_origins = [
+    origin.strip()
+    for origin in os.getenv("FRONTEND_URL", "http://localhost:5173").split(",")
+    if origin.strip()
+]
+
 CORS(app,             
     resources={
-        r"/api/*": {"origins":"http://localhost:5173" }
+        r"/api/*": {"origins": frontend_origins}
     },
     supports_credentials=True       
 )

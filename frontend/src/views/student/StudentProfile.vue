@@ -79,7 +79,7 @@
 
             <a
                 v-if="profile.resume"
-                :href="`http://127.0.0.1:5000/uploads/${profile.resume}`"
+                :href="`${API_ORIGIN}/uploads/${profile.resume}`"
                 target="_blank"
                 class="btn btn-primary"
             >
@@ -93,6 +93,7 @@
 <script setup>
 
 import { ref } from "vue"
+import { API_ORIGIN } from "../../services/api"
 
 const selectedResume = ref(null)
 

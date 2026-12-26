@@ -354,9 +354,10 @@ const rejectedHistory = computed(() => {
 
 const downloadCSV = async () => {
     try {
+        const apiOrigin = (import.meta.env.VITE_API_URL || "http://127.0.0.1:5000").replace(/\/$/, "")
         const response =
         await fetch(
-            "http://127.0.0.1:5000/api/student/export-history-csv",
+            `${apiOrigin}/api/student/export-history-csv`,
             {
                 method: "POST",
                 headers: {

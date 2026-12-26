@@ -12,6 +12,7 @@ A full-stack **Placement Portal Application (PPA)** developed for the **Modern A
 | **Backend (REST API)** | Render | https://placement-portal-application-5jm8.onrender.com |
 | **Redis (Cache & Broker)** | Upstash | Managed TLS Redis (`rediss://`) |
 | **Demo Video** | Google Drive | https://drive.google.com/file/d/1Yjblv8MvsE0ugKVY_72fkTLQQ9zud8Gq/view?usp=sharing |
+| **LinkedIn** | Profile | https://www.linkedin.com/in/shubham-yadav-402483345/ |
 
 > **Note:** The Render backend runs on the free tier and may take ~50 seconds to wake up after inactivity. An UptimeRobot monitor pings it every 5 minutes to keep it responsive.
 

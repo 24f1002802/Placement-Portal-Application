@@ -46,6 +46,13 @@ app.register_blueprint(admin_bp,url_prefix="/api")
 app.register_blueprint(company_bp,url_prefix="/api")
 app.register_blueprint(student_bp,url_prefix="/api")
 
+@app.route("/")
+def home():
+    return {
+        "status": "ok",
+        "message": "Placement Portal Application (PPA V2) API is running"
+    }, 200
+
 @app.route("/uploads/<path:filename>")
 def uploaded_file(filename):
     return send_from_directory("uploads",filename)

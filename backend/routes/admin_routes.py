@@ -5,10 +5,17 @@ from extensions import (db, cache)
 from datetime import datetime, date
 from sqlalchemy import or_
 from tasks import (send_approved_drive_notification, 
-                    send_application_status_email)
+                    send_application_status_email,
+                    run_task)
 
 
 admin_bp = Blueprint("admin", __name__)
+
+def safe_cache_clear():
+    try:
+        cache.clear()
+    except Exception as error:
+        print("CACHE CLEAR ERROR:", error)
 
 def admin_required():              
     claims = get_jwt()             
@@ -114,7 +121,7 @@ def approve_company(id):
 
     company.approval_status = "Approved"
     db.session.commit()
-    cache.clear()
+    safe_cache_clear()
 
     return jsonify({
         "message":"Company approved successfully"
@@ -138,7 +145,7 @@ def reject_company(id):
 
     company.approval_status = "Rejected"
     db.session.commit()
-    cache.clear()
+    safe_cache_clear()
 
     return jsonify({
         "message":"Company rejected successfully"
@@ -163,7 +170,7 @@ def approve_drive(id):
     drive.status = "Approved"
     drive.approved_at = datetime.utcnow()
     db.session.commit()
-    cache.clear()
+    safe_cache_clear()
 
     company = Company.query.get(drive.company_id)
 
@@ -172,7 +179,8 @@ def approve_drive(id):
             "message": "Company not found"
         }), 404
         
-    send_approved_drive_notification.delay(
+    run_task(
+        send_approved_drive_notification,
         company.company_name,
         drive.job_title,
         drive.description,
@@ -368,7 +376,8 @@ def update_application_status(id):
         }), 404
 
 
-    send_application_status_email.delay(
+    run_task(
+        send_application_status_email,
         user.email,
         user.username,
         company.company_name,
@@ -398,7 +407,7 @@ def reject_drive(id):
 
     drive.status = "Rejected"
     db.session.commit()
-    cache.clear()
+    safe_cache_clear()
 
     return jsonify({
         "message":"Drive rejected successfully"
@@ -423,7 +432,7 @@ def toggle_student(id):
     user = User.query.get(student.user_id)
     user.is_active = not user.is_active
     db.session.commit()
-    cache.clear()
+    safe_cache_clear()
 
     return jsonify({
         "message":"Student status updated"
@@ -448,7 +457,7 @@ def toggle_company(id):
     user = User.query.get(company.user_id)
     user.is_active = not user.is_active
     db.session.commit()
-    cache.clear()
+    safe_cache_clear()
 
     return jsonify({
         "message":"Company status updated"

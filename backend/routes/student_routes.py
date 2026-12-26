@@ -272,7 +272,8 @@ def apply_drive(id):
     db.session.add(application)
     db.session.commit()
 
-    send_application_email.delay(
+    run_task(
+        send_application_email,
         user.email,
         user.username,
         company.company_name,

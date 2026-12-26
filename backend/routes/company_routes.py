@@ -256,7 +256,8 @@ def update_application(id):
     drive = PlacementDrive.query.get(application.drive_id)
     company = Company.query.get(drive.company_id)
 
-    send_application_status_email.delay(
+    run_task(
+        send_application_status_email,
         student_user.email,
         student_user.username,
         company.company_name,

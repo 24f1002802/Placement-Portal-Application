@@ -6,7 +6,8 @@ from datetime import datetime
 from tasks import (
     export_company_applications_csv,
     export_company_drives_csv,
-    send_application_status_email)
+    send_application_status_email,
+    run_task)
 
 company_bp = Blueprint("company", __name__)
 
@@ -419,7 +420,8 @@ def export_company_csv():
 
     company = Company.query.filter_by(user_id=user_id).first()
 
-    export_company_applications_csv.delay(
+    run_task(
+        export_company_applications_csv,
         company.id,
         user.email
     )
@@ -453,7 +455,8 @@ def export_company_drives():
                 "message":"Company not found"
             }), 404
 
-        export_company_drives_csv.delay(
+        run_task(
+            export_company_drives_csv,
             company.id,
             user.email
         )

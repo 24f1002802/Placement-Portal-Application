@@ -10,7 +10,8 @@ from models import (User,Student,PlacementDrive,Application,Company)
 from tasks import (
     export_student_applications,
     export_student_history,
-    send_application_email
+    send_application_email,
+    run_task
 )
 
 student_bp = Blueprint("student",__name__)
@@ -388,7 +389,8 @@ def export_applications_csv():
             }), 404
         user = User.query.get(user_id)
 
-        export_student_applications.delay(
+        run_task(
+            export_student_applications,
             student.id,
             user.email
         )
@@ -422,7 +424,8 @@ def export_history_csv():
                 "message":"Student not found"
             }), 404
 
-        export_student_history.delay(
+        run_task(
+            export_student_history,
             student.id,
             user.email
         )

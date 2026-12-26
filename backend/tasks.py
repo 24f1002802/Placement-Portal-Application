@@ -4,6 +4,7 @@ from config import Config
 import requests
 import os
 import csv
+import threading
 
 from flask_mail import Message
 from extensions import (mail,db)
@@ -13,6 +14,16 @@ from models import (PlacementDrive, Application, Company, Student,User)
 
 celery = Celery("ppa", broker=Config.REDIS_URL, backend=Config.REDIS_URL)
 celery.conf.timezone = "Asia/Kolkata"
+
+def run_task(task, *args):
+    use_celery = os.getenv("USE_CELERY", "false" if os.getenv("RENDER") else "true").lower() == "true"
+    if use_celery:
+        try:
+            task.delay(*args)
+            return
+        except Exception as error:
+            print("CELERY UNAVAILABLE, RUNNING IN THREAD:", error)
+    threading.Thread(target=task.run, args=args, daemon=True).start()
 
 celery.conf.beat_schedule = {"deadline-daily-reminder": 
                                 {"task":"tasks.daily_deadline_reminder",

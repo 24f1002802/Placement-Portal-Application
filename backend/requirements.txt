@@ -9,4 +9,5 @@ redis
 python-dotenv
 werkzeug
 gunicorn
+requests
 
